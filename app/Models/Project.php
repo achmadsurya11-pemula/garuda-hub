@@ -38,4 +38,9 @@ class Project extends Model
     {
         return $this->status === 'terbuka' && $this->batas_lelang->isFuture();
     }
+
+    public function rating()
+    {
+        return $this->hasOne(Rating::class);
+    }
 }

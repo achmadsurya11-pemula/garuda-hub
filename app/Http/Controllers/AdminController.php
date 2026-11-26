@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+// NIM: 252410102053
+
 class AdminController extends Controller
 {
     public function index()
