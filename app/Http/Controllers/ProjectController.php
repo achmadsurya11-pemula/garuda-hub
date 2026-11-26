@@ -29,16 +29,19 @@ class ProjectController extends Controller
     }
 
     public function show($id)
-    {
-        $project = Project::with(['client', 'bids' => function ($query) {
-            $query->with('developer')
-                ->orderByDesc('is_winner')
-                ->orderBy('harga')
-                ->orderBy('id');
-        }])->findOrFail($id);
-
-        return view('projects.show', compact('project'));
-    }
+        {
+            $project = Project::with([
+                'client',
+                'rating.developer',
+                'bids' => function ($query) {
+                    $query->with('developer.ratingsReceived')
+                        ->orderByDesc('is_winner')
+                        ->orderBy('harga')
+                        ->orderBy('id');
+                }
+            ])->findOrFail($id);
+            return view('projects.show', compact('project'));
+        }
 
     public function create()
     {

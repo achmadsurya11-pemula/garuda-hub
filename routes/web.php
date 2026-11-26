@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik (M3: Daftar & Detail Proyek)
@@ -23,6 +24,7 @@ Route::middleware(['role:klien'])->group(function () {
     Route::get('/post', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/post', [ProjectController::class, 'store'])->name('projects.store');
     Route::post('/pick', [BidController::class, 'pickWinner'])->name('bids.pick');
+    Route::post('/projects/{project}/rating', [RatingController::class, 'store'])->name('ratings.store');
 });
 
 // Khusus Developer (M4: Ajukan Penawaran / Bid)

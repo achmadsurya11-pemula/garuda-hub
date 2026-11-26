@@ -32,7 +32,11 @@
             @foreach($project->bids as $b)
                 <tr class="{{ $b->is_winner ? 'winner' : '' }}">
                     <td>
-                        {{ $b->developer->nama }}
+                        <strong>{{ $b->developer->nama }}</strong>
+                        <span style="color: #d97706; font-weight: bold; margin-left: 6px;">
+                            ★ {{ $b->developer->averageRating() }} / 5
+                            <small style="color: #6b7280; font-weight: normal;">({{ $b->developer->ratingsReceived->count() }} ulasan)</small>
+                        </span>
                         @if($b->is_winner)
                             <span class="badge win">Pemenang</span>
                         @endif
@@ -83,5 +87,49 @@
     @endif
 @elseif(!Auth::check() && $project->isOpen())
     <div class="card"><p><a href="{{ route('login') }}">Masuk</a> sebagai developer untuk mengajukan penawaran.</p></div>
+@endif
+
+@php
+    $winningBid = $project->bids->where('is_winner', true)->first();
+@endphp
+
+@if($project->status === 'ditutup' && $winningBid)
+    <div class="card">
+        <h3>Penilaian Developer ({{ $winningBid->developer->nama }})</h3>
+
+        @if($project->rating)
+            <div style="background: #fefce8; border: 1px solid #fef08a; padding: 14px; border-radius: 6px;">
+                <div style="font-size: 16px; font-weight: bold; color: #b45309;">
+                    Skor: {{ str_repeat('★', $project->rating->score) }}{{ str_repeat('☆', 5 - $project->rating->score) }} ({{ $project->rating->score }}/5)
+                </div>
+                @if($project->rating->review)
+                    <p style="margin: 8px 0 0; color: #374151;">"{{ $project->rating->review }}"</p>
+                @endif
+            </div>
+        @elseif(auth()->check() && auth()->id() === $project->client_id)
+            <form action="{{ route('ratings.store', $project) }}" method="POST">
+                @csrf
+                <div style="margin-bottom: 12px;">
+                    <label for="score" style="display: block; font-weight: bold; margin-bottom: 4px;">Beri Skor Bintang (1 - 5):</label>
+                    <select name="score" id="score" required style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 220px;">
+                        <option value="5">★★★★★ (5 - Sangat Memuaskan)</option>
+                        <option value="4">★★★★☆ (4 - Memuaskan)</option>
+                        <option value="3">★★★☆☆ (3 - Cukup)</option>
+                        <option value="2">★★☆☆☆ (2 - Kurang)</option>
+                        <option value="1">★☆☆☆☆ (1 - Sangat Kurang)</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <label for="review" style="display: block; font-weight: bold; margin-bottom: 4px;">Ulasan Kinerja (Opsional):</label>
+                    <textarea name="review" id="review" rows="3" placeholder="Tulis pengalaman bekerja sama dengan developer ini..." style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;"></textarea>
+                </div>
+
+                <button type="submit">Kirim Penilaian</button>
+            </form>
+        @else
+            <p class="muted" style="margin: 0;">Klien belum memberikan penilaian untuk proyek ini.</p>
+        @endif
+    </div>
 @endif
 @endsection

@@ -3,6 +3,7 @@
 @section('title', 'Dasbor')
 
 @section('content')
+<p>Rating Anda: <strong>★ {{ Auth::user()->averageRating() }} / 5</strong> ({{ Auth::user()->ratingsReceived()->count() }} ulasan)</p>
 @if($user->role === 'klien')
     <div class="card">
         <h1>Proyek Saya</h1>
